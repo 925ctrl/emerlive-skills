@@ -46,3 +46,7 @@ packages/
 ```
 
 Para añadir una skill o un paquete nuevo, sigue [AGENTS.md](AGENTS.md).
+
+## Licencia
+
+[MIT](LICENSE).
