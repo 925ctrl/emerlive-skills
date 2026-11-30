@@ -27,7 +27,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 def norm(w: str) -> str:
     w = unicodedata.normalize("NFKD", w.lower())
-    return "".join(c for c in w if not unicodedata.combining(c)).strip(".,;:!?¡¿\"'()[]«»…")
+    return "".join(c for c in w if not unicodedata.combining(c)).strip(".,;:!?¡¿\"'()[]«»…—–-")
 
 
 UNITS = {
@@ -37,7 +37,9 @@ UNITS = {
     "veintidos": 22, "veintitres": 23, "veinticuatro": 24, "veinticinco": 25, "treinta": 30, "cuarenta": 40,
     "cincuenta": 50, "sesenta": 60, "setenta": 70, "ochenta": 80, "noventa": 90, "cien": 100, "ciento": 100,
     "doscientos": 200, "trescientos": 300, "cuatrocientos": 400, "quinientos": 500, "seiscientos": 600,
-    "setecientos": 700, "ochocientos": 800, "novecientos": 900,
+    "setecientos": 700, "ochocientos": 800, "novecientos": 900, "doscientas": 200, "trescientas": 300,
+    "cuatrocientas": 400, "quinientas": 500, "seiscientas": 600, "setecientas": 700, "ochocientas": 800,
+    "novecientas": 900,
     "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
     "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15,
     "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20, "thirty": 30, "forty": 40,
@@ -56,7 +58,8 @@ ORDINALS = {"primero", "primera", "segundo", "segunda", "tercero", "tercera", "c
 STEP_WORDS = {"paso", "step", "numero", "number", "punto", "regla", "rule"}
 LIST_NOUNS = {"razones", "cosas", "pasos", "tips", "consejos", "errores", "formas", "maneras", "claves", "trucos",
               "ideas", "reglas", "puntos", "reasons", "things", "steps", "ways", "mistakes", "rules", "tricks",
-              "secrets", "secretos", "lessons", "lecciones", "herramientas", "tools"}
+              "secrets", "secretos", "lessons", "lecciones", "herramientas", "tools", "decisiones",
+              "decisions", "habitos", "habits", "preguntas", "questions", "motivos", "claves"}
 COMPARE = {"vs", "versus", "frente", "comparado", "comparada", "compared", "than", "mientras", "contra",
            "against", "diferencia", "difference"}
 COMPARE_PAIRS = {("mas", "que"), ("menos", "que"), ("en", "cambio"), ("a", "diferencia"), ("more", "than"),
