@@ -30,7 +30,7 @@ Style (dynamic 1-3 words / lower third / karaoke), font, size, colors (normal, e
 stroke, position, words per chunk, animation. Word fixes and slang (`fixes`), keywords.
 
 ## 4. Look
-Style and mood, palette and accents (hex), display and body fonts (file paths), UI grammar,
+Source (measured, `brand_kit.json` path or preset id), style and mood, palette and accents (hex), display and body fonts (file paths), UI grammar,
 motion, texture, avoid list. Look board: fx/look/… · Style sample: fx/<sample>/ (+ .mov, _check.jpg).
 
 ## 5. Effects and memes

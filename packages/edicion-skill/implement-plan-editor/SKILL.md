@@ -19,6 +19,7 @@ The user typed `/implement-plan-editor`, which approves the plan. The creative w
   - `references/plan_schema.md` for step 4;
   - `references/effects.md` ("HyperFrames workflow") for step 5;
   - `references/character_memes.md` (section 4) for memes;
+  - `references/layouts.md` when the plan has layouts (L<n>): graphics with a hole, and the `behind` matte steps;
   - `references/revisions.md` ("Files kept") for versioning.
 - **Plan:** `$ARGUMENTS`; if that is empty, `production_plan.md` in the working directory. If there is no plan, or several `production_plan*.md` files and no argument, stop and list them.
 - **Approval:** set the plan's first line to `<!-- plan-status: approved YYYY-MM-DD -->`, and translate the visible status line into the plan's language. Take the default of every open decision in section 11.

@@ -19,6 +19,7 @@ Este repo agrupa skills en paquetes bajo `packages/`. El CLI `skills` (`npx skil
 6. **Sin secretos ni datos personales:** el repo es público. Claves por variable de entorno (`os.environ`), nada de tokens, emails, rutas de usuario ni material con derechos (música, videos) dentro de las skills.
 7. **Dependencias:** lista en el `SKILL.md` (sección de requisitos) los programas, paquetes y otras skills que necesita, con la fuente de instalación. Ejemplo: `npx skills add heygen-com/hyperframes`.
 8. **Ignorados:** no subas `.DS_Store`, `__pycache__`, salidas de pruebas ni archivos generados (ya están en `.gitignore`).
+9. **Guía de primeros pasos al día:** un paquete con `GETTINGSTARTED.md` lo actualiza en el mismo commit que cambia cualquiera de sus skills (comportamiento, comandos, archivos que piden o producen). Actualiza las secciones afectadas, sube `guide_version` y `updated` en el frontmatter, y añade una entrada arriba en "Historial de cambios". Una página nueva (sección `##`) también va en la lista `pages`. Cambios que no afectan al uso (refactor, typos) no lo necesitan: pon `[skip-guide]` en el mensaje del commit. La CI (`.github/workflows/guide-check.yml`) rechaza el PR si falta.
 
 ## Pasos para añadir una skill
 
@@ -29,7 +30,7 @@ Este repo agrupa skills en paquetes bajo `packages/`. El CLI `skills` (`npx skil
    ```
    Cada aparición debe estar justificada (con su alternativa genérica) o eliminarse.
 3. Si el paquete es nuevo, crea `packages/<paquete>/README.md`: qué hace el paquete, qué skills tiene, requisitos, el comando de instalación y cómo se usa.
-4. Añade una fila a la tabla **Paquetes** del `README.md` raíz. Si el paquete ya existía, añade la skill a su fila y a su `README.md`.
+4. Añade una fila a la tabla **Paquetes** del `README.md` raíz. Si el paquete ya existía, añade la skill a su fila y a su `README.md`. Si el paquete tiene `GETTINGSTARTED.md`, añade la skill a su tabla de introducción, dale su sección con la misma estructura que las demás (Qué hace · Cuándo usarla · Qué necesitas · Cómo se usa · Ejemplo · Qué obtienes) y regístrala en `pages` (regla 9).
 5. Comprueba que el CLI la descubre, desde la raíz del repo:
    ```bash
    npx skills add . --list                       # debe aparecer en el repo

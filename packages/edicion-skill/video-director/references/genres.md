@@ -36,7 +36,7 @@ Use the recipe that matches `edit_brief.json.type`, then apply `retention.md`. T
 
 - **Workflow:** get the spoken edit right first (hook, one idea per beat, payoff), then B-roll, then graphics, then sound. Polish can't fix a weak spoken edit.
 - **Hook:** a bold claim, a counterintuitive fact, a question, or the result first. State the promise ("in 40 seconds you'll know...") by second 5.
-- **Show what's said:** every noun or number on screen. Use B-roll when the speaker names a thing, and a HyperFrames callout (arrow, highlight, counter, mini chart) when they give a number or a step. Vary the rhythm; don't cut on a fixed timer.
+- **Show what's said:** every noun or number on screen. Use B-roll when the speaker names a thing, and a HyperFrames callout (arrow, highlight, counter, mini chart) when they give a number or a step. The beats file lists them all (`beats.py`). A chart or list that needs room gets a layout (`layouts.md`): split screen or the speaker in a corner. Vary the rhythm; don't cut on a fixed timer.
 - **Jump cuts:** alternate `scale` 1.0 and 1.12-1.15 between consecutive talking-head cuts, so a removed pause reads as a new angle.
 - **Faceless:** put the narration in `audio` (`kind: voiceover`, with `intel` for subtitles), make the visual spine out of B-roll `cuts` from clip sources (`volume: 0`), and sync visual changes to sentence boundaries.
 - **Ending:** the payoff, then one specific call to action ("save this for...", "follow for part 2"), or a loop.
@@ -58,7 +58,7 @@ Use the recipe that matches `edit_brief.json.type`, then apply `retention.md`. T
 
 ## Talking head / podcast clip
 
-- Find standalone ideas of 30-60 s that make sense without context: strong opinion, story, surprising fact. Move the best line to the first second.
+- Find standalone ideas of 30-60 s that make sense without context: strong opinion, story, surprising fact. Move the best line to the first second, with its key word behind the speaker (`behind` layout) when it is a title.
 - Remove fillers, false starts and repeated takes (`subtitle_settings.fillers` also cleans the captions). Alternate punch-ins every sentence. Use B-roll sparingly.
 - Several clips: make one plan per clip (`project_name` ..._clip1, _clip2) from the same brief.
 

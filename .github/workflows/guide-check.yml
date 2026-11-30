@@ -1,0 +1,36 @@
+name: guide-check
+
+# Rule 9 of AGENTS.md: a change to a package's skills must update that package's GETTINGSTARTED.md,
+# unless a commit message in the PR says [skip-guide].
+on:
+  pull_request:
+    paths: ["packages/**"]
+
+jobs:
+  guide:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Each changed package with a guide updates it
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if git log --format=%B "$BASE..$HEAD" | grep -q '\[skip-guide\]'; then
+            echo "[skip-guide] found: check skipped."; exit 0
+          fi
+          changed=$(git diff --name-only "$BASE" "$HEAD")
+          fail=0
+          for pkg in $(echo "$changed" | grep '^packages/' | cut -d/ -f2 | sort -u); do
+            guide="packages/$pkg/GETTINGSTARTED.md"
+            [ -f "$guide" ] || continue
+            skills=$(echo "$changed" | grep "^packages/$pkg/" | grep -v -e "^$guide$" -e "^packages/$pkg/README.md$" || true)
+            [ -n "$skills" ] || continue
+            if ! echo "$changed" | grep -qx "$guide"; then
+              echo "::error file=$guide::Skills of '$pkg' changed but $guide was not updated (AGENTS.md rule 9)."
+              fail=1
+            fi
+          done
+          exit $fail

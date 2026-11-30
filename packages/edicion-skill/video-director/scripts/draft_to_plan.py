@@ -34,8 +34,8 @@ from typing import Any, Dict, List, Optional, Tuple
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_capcut_draft import (  # noqa: E402
     AUDIO_LAYERS, FORMATS, SCALE_KEYFRAMES, SUBTITLE_COLORS, SUBTITLE_Y, TRANSITIONS, US, apply_rage_shake,
-    apply_zoom_keyframes, default_capcut_draft_dir, fit_scale, layout_cuts, load_sources, make_time_resolver,
-    position_xy, resolve_path, to_us,
+    apply_layout_keyframes, apply_zoom_keyframes, default_capcut_draft_dir, fit_scale, layout_cuts, layout_spans,
+    layout_windows, load_sources, make_time_resolver, outside_spans, position_xy, resolve_path, to_us,
 )
 from read_capcut_draft import draft_files, find_draft, text_style  # noqa: E402
 
@@ -252,6 +252,8 @@ class Sync:
         audio = {k: {s["target_timerange"]["start"]: s for s in self.tracks.get(f"audio_{k}", [])} for k in ("mic", "game")}
         sfx_times = [(self.new_resolve(s), s) for s in self.new.get("sfx", []) if self._resolvable(s)]
         n = len(self.new_layout)
+        windows = layout_windows([lay for lay in self.new.get("layouts", []) if self._resolvable(lay)],
+                                 self.new_resolve, self.plan.get("format", "16:9"))
         for idx, (e, c) in enumerate(zip(self.new_layout, self.cur_cuts)):
             cut, seg = e["cut"], c["seg"]
             cid = e["id"]
@@ -284,16 +286,22 @@ class Sync:
                     if "source_time" in z:
                         z["offset"] = (to_us(z["source_time"]) - e["src_start_us"]) / speed / US
                     zooms.append(z)
+                # same filtering as the builder, so layout moves are not mistaken for manual edits
+                spans = layout_spans(windows, start_s, dur_s)
+                zooms = outside_spans(zooms, spans, lambda z: float(z.get("offset", 0.0)),
+                                      lambda z: float(z.get("duration", 0.8)), f"cut '{cid}' zoom")
+                base_pos = (float(cut.get("pan_x", 0.0)), float(cut.get("pan_y", 0.0)))
                 if zooms:
-                    apply_zoom_keyframes(cc, rec, zooms, base, dur_s,
-                                         (float(cut.get("pan_x", 0.0)), float(cut.get("pan_y", 0.0))), src0, speed)
-                for rs in shakes:
-                    if not self._resolvable(rs):
-                        continue
-                    t = self.new_resolve(rs)
-                    if start_s <= t < start_s + dur_s:
-                        apply_rage_shake(cc, rec, t - start_s, float(rs.get("duration", 0.5)),
-                                         rs.get("intensity", "high"), dur_s, src0, speed)
+                    apply_zoom_keyframes(cc, rec, zooms, base, dur_s, base_pos, src0, speed)
+                if spans:
+                    apply_layout_keyframes(cc, rec, spans, base, base_pos, dur_s, src0, speed)
+                cut_shakes = [(self.new_resolve(rs), rs) for rs in shakes if self._resolvable(rs)]
+                cut_shakes = outside_spans([p for p in cut_shakes if start_s <= p[0] < start_s + dur_s], spans,
+                                           lambda p: p[0] - start_s, lambda p: float(p[1].get("duration", 0.5)),
+                                           f"cut '{cid}' rage_shake")
+                for t, rs in cut_shakes:
+                    apply_rage_shake(cc, rec, t - start_s, float(rs.get("duration", 0.5)),
+                                     rs.get("intensity", "high"), dur_s, src0, speed)
             actual = kf_of(seg)
             if not same_kf(rec.kf, actual):
                 cut["keyframes"] = self.capture_keyframes(actual, base, seg)
@@ -554,7 +562,11 @@ class Sync:
     def sync_unsupported(self) -> None:
         for t in self.manual_tracks:
             self.not_recreated.append(f"manual {t.get('type')} track with {len(t.get('segments', []))} clip(s)")
-        known = {"video_main", "video_broll", "video_memes", "video_fx", "audio_mic", "audio_game", "audio_sfx",
+        for name in ("video_layout", "video_matte"):  # rebuilt from `layouts[]`; edits there are not read back
+            if name in self.tracks:
+                self.not_recreated.append(f"track '{name}': manual changes are not synced (edit `layouts` in the plan)")
+        known = {"video_main", "video_layout", "video_matte", "video_broll", "video_memes", "video_fx",
+                 "audio_mic", "audio_game", "audio_sfx",
                  "subs_dynamic", "meme_captions", *AUDIO_LAYERS.values()}
         for name in self.tracks:
             if name not in known:

@@ -4,7 +4,7 @@ Only add the layers the user picked in the intake (`edit_brief.json.effects`, `e
 
 **Visual effects are animated graphics, never just text.** A `meme_card` (static text sticker) does not count as a visual effect on its own. Every visual beat gets an `animated_overlay`, and any words become part of that animation. Kinetic typography counts, because the text itself moves.
 
-**Every effect looks like part of the game.** Its palette, type, shapes, motion and texture come from the look profile (below), never from a generic template. When the speaker talks about someone or something on screen, cut it out and turn it into a meme (`character_memes.md`).
+**Every effect looks like part of the game.** Its palette, type, shapes, motion and texture come from the look profile (below), never from a generic template. Footage with no designed world (camera, vlog, podcast, screen recording) takes its look from a brand kit or a preset instead (`styles.md`); the rules below apply the same way. When the speaker talks about someone or something on screen, cut it out and turn it into a meme (`character_memes.md`).
 
 ## Art direction: the look profile
 
@@ -78,7 +78,9 @@ The `latin` subset covers Spanish accents and ñ.
 | medium | one every 5-10 s | one every 15-30 s |
 | intense | one every 2-4 s | one every 8-15 s |
 
-Each effect must land on a reason: a peak, a punchline, a number, a reveal or a section change. Never place one on a timer. Character memes count toward the density.
+Each effect must land on a reason: a peak, a punchline, a number, a reveal or a section change. Never place one on a timer. Character memes and layouts count toward the density.
+
+**Variety:** give every effect a family (`impact`, `kinetic_text`, `counter_chart`, `callout`, `card`, `broll`, `meme`, `layout`, `camera`). Never use the same family twice in a row, and in any 5 consecutive beats use at least 3 families. Repeat only a recurring series element (the same chapter card). Reuse one render for repeated beats, but vary position and entry direction.
 
 ## Catalog by genre (ideas, all built in HyperFrames and styled from the look)
 
@@ -110,6 +112,7 @@ Each effect must land on a reason: a peak, a punchline, a number, a reveal or a 
   - Quote cards.
   - Archive frame borders.
   - A slow light leak or film burn between acts.
+- **Layouts (any genre with a speaker):** split screen, speaker in a corner, text behind the speaker (`layouts.md`).
 - **Talking head:**
   - Keyword pop-ups beside the speaker.
   - Emoji or reaction bursts.
@@ -121,12 +124,12 @@ Search `/hyperframes-registry` first. Many of these (transitions, glitch, lower 
 
 **Load the `hyperframes` skill first** (and `hyperframes-cli` for commands); its contract rules apply.
 
-1. **Pick the beats** from the energy peaks, transcript and outline. Each beat gets the effect that fits it.
+1. **Pick the beats** from the energy peaks, the transcript, the beats file (`<name>_beats.md`: numbers, changes, comparisons, lists, dates, names) and the outline. Each beat gets the effect that fits it.
 2. **One HyperFrames project per effect** in `<project_dir>/fx/<effect_name>/`: `npx hyperframes init fx/<effect_name> --skip-skills --skill=hyperframes`. Then write `index.html` at the plan's canvas size (1920x1080, 1080x1920, 1080x1080 or 1080x1350), with:
    - `html, body { background: transparent; }` and no full-frame background for overlays. The footage must show through. Full-screen title or chapter cards may be opaque.
    - A root `data-duration` of 0.6-2.5 s for hits, and 2-4 s for lower thirds, cards and charts. Animate in fast (under 0.2 s for hits, about 0.4 s for cards; heavy, cinematic looks may take 0.4-0.6 s) and be fully out before the end.
    - The look's `--fx-*` variables, fonts (copied into `assets/fonts/` with `@font-face`), shapes, texture and motion. GSAP motion: scale, rotation, opacity, translation, stroke draw-on, with the look's easing. High contrast that reads over busy footage, achieved with the look's own colors.
-   - Images (cutouts, textures) copied into the effect's `assets/` folder and referenced as `assets/...`.
+   - Images (cutouts, textures, icons, logos) copied into the effect's `assets/` folder and referenced as `assets/...`. Get missing ones with the `media-use` skill.
    - Copy as variables (`data-var-text`), so one effect can be re-rendered with new text.
    - Content inside the 90% action-safe area. On 9:16, keep it out of the bottom 25% and the right 120 px.
 3. **Check and render:** `npx hyperframes check --json` (fix errors), then from inside the effect folder: `npx hyperframes render --format mov --quality looks --skill=hyperframes -o ../<effect_name>.mov`.
