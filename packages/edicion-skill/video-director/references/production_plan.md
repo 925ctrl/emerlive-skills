@@ -52,8 +52,10 @@ subtitles, music, SFX, effect density, character memes. 3-6 lines.
 | # | id | source | in → out (s) | speed | framing (fit, scale, pan) | zooms | transition | what happens |
 Estimated total: …
 
-## 5. Effects
-| # | anchor (cut + source_time) | duration | effect | text on screen (exact) | position | build | SFX |
+## 5. Effects and layouts
+| # | anchor (cut + source_time) | duration | family | effect | text on screen (exact) | position | build | SFX |
+Layouts as L<n>: | # | anchor | duration | type | focus | graphic | matte |
+Variety check: no family twice in a row (`effects.md`, "Density"); beats from `<name>_beats.md` left without a graphic, and why.
 "build" is either "from sample, variables: …" or "spec E<n>" below.
 Spec E<n>: canvas layout and sizes, colors (--fx-*), font, entry → hold → exit with timings and eases,
 particles and texture, fallback.

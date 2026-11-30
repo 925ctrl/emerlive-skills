@@ -7,6 +7,8 @@ Reads `edit_plan.json` and builds an editable CapCut draft (Windows & macOS):
   transitions, punch-in/slow zooms and fill / fit / fit_blur framing for any aspect ratio
 - OBS multitrack audio split into mic/game tracks (per source), game ducking under SFX
 - B-roll/cutaways (video or photos with Ken Burns) over the main track
+- layouts: split screen, picture-in-picture corners, custom windows and text behind the speaker
+  (`layouts[]`: the main clip is keyframed into the window under a layout graphic)
 - music / voiceover / ambience beds with fades
 - local or AI SFX (ElevenLabs / Freesound / FFmpeg fallback)
 - visual memes (`meme_card`, `fail_freeze`, `rage_shake`, `local_overlay`) and animated
@@ -532,6 +534,89 @@ def apply_zoom_keyframes(cc: Any, seg: Any, zooms: List[Dict[str, Any]], base_sc
 
 SCALE_KEYFRAMES = {"scale", "scale_x", "scale_y", "uniform_scale"}
 
+# Speaker window of each layout, [x, y, w, h] in 0..1 of the canvas (y down). `behind` keeps the frame.
+LAYOUT_RECTS = {
+    "split_left": [0.0, 0.0, 0.5, 1.0], "split_right": [0.5, 0.0, 0.5, 1.0],
+    "split_top": [0.0, 0.0, 1.0, 0.5], "split_bottom": [0.0, 0.5, 1.0, 0.5],
+    "corner_tl": [0.04, 0.04, 0.34, 0.34], "corner_tr": [0.62, 0.04, 0.34, 0.34],
+    "corner_bl": [0.04, 0.62, 0.34, 0.34], "corner_br": [0.62, 0.62, 0.34, 0.34],
+}
+LAYOUT_TYPES = set(LAYOUT_RECTS) | {"window", "behind"}
+
+
+def layout_windows(layouts: List[Dict[str, Any]], resolve, fmt: str) -> List[Dict[str, Any]]:
+    """Resolve `layouts[]` to output-time windows with the speaker rect each one moves the main clip into."""
+    out = []
+    for idx, lay in enumerate(layouts):
+        kind = lay.get("type", "")
+        if kind not in LAYOUT_TYPES:
+            sys.exit(f"Error: layout #{idx} type must be one of {', '.join(sorted(LAYOUT_TYPES))}.")
+        rect = lay.get("rect") or LAYOUT_RECTS.get(kind)
+        if kind == "window" and not rect:
+            sys.exit(f"Error: layout #{idx} (window) needs `rect` [x, y, w, h].")
+        if fmt == "9:16" and kind.startswith("corner_b") and not lay.get("rect"):
+            rect = [rect[0], 0.40, rect[2], rect[3]]  # stay above the subtitles and the bottom UI
+        t0 = resolve(lay)
+        out.append({"index": idx, "item": lay, "type": kind, "t0": t0, "t1": t0 + float(lay.get("duration", 4.0)),
+                    "rect": None if kind == "behind" else [float(v) for v in rect],
+                    "focus": lay.get("focus", [0.5, 0.5]), "ease": float(lay.get("transition", 0.3))})
+    ordered = sorted(out, key=lambda w: w["t0"])
+    for a, b in zip(ordered, ordered[1:]):
+        if b["t0"] < a["t1"] - 1e-3:
+            sys.exit(f"Error: layout #{b['index']} overlaps layout #{a['index']}. Move or shorten it.")
+    return out
+
+
+def layout_spans(windows: List[Dict[str, Any]], start_s: float, dur_s: float) -> List[Dict[str, Any]]:
+    """Windows that move the main clip inside one cut, as cut-local [a, b] spans."""
+    spans = []
+    for w in windows:
+        a, b = max(0.0, w["t0"] - start_s), min(dur_s, w["t1"] - start_s)
+        if b - a > 0.05 and w["rect"] is not None:
+            spans.append({**w, "a": a, "b": b})
+    return spans
+
+
+def outside_spans(items: List[Any], spans: List[Dict[str, Any]], at, length, what: str) -> List[Any]:
+    """Drop zooms or shakes that would fight a layout's keyframes."""
+    kept = []
+    for it in items:
+        t, d = at(it), length(it)
+        if any(t < s["b"] + s["ease"] and t + d > s["a"] - s["ease"] for s in spans):  # include the moves
+            print(f"Warning: {what} {t:.2f}s into the cut falls inside a layout; skipped.")
+        else:
+            kept.append(it)
+    return kept
+
+
+def apply_layout_keyframes(cc: Any, seg: Any, spans: List[Dict[str, Any]], base_scale: float,
+                           base_pos: Tuple[float, float], clip_dur: float, src_start: float, speed: float) -> None:
+    """Shrink and move the main clip so it covers the layout's speaker rect, then bring it back.
+    `focus` ([x, y], 0..1 of the frame) is the point kept at the rect center (the speaker's face)."""
+    kp = cc.KeyframeProperty
+
+    def key(t: float, scale: float, pos: Tuple[float, float]) -> None:
+        t_us = kf_time_us(cc, t, clip_dur, src_start, speed)
+        seg.add_keyframe(kp.scale_x, t_us, scale)
+        seg.add_keyframe(kp.scale_y, t_us, scale)
+        seg.add_keyframe(kp.position_x, t_us, pos[0])
+        seg.add_keyframe(kp.position_y, t_us, pos[1])
+
+    for s in spans:
+        rx, ry, rw, rh = s["rect"]
+        rel = max(rw, rh)  # cover the rect; the layout graphic hides the overflow
+        fx, fy = (float(v) for v in s["focus"])
+        lim_x, lim_y = max(0.0, rel - rw), max(0.0, rel - rh)
+        x = (rx + rw / 2 - 0.5) * 2 + max(-lim_x, min(lim_x, -rel * (fx - 0.5) * 2))
+        y = -(ry + rh / 2 - 0.5) * 2 + max(-lim_y, min(lim_y, rel * (fy - 0.5) * 2))
+        target, ease = base_scale * rel, s["ease"]
+        if s["a"] > 0:
+            key(max(0.0, s["a"] - ease), base_scale, base_pos)
+        key(s["a"], target, (x, y))
+        key(s["b"], target, (x, y))
+        if s["b"] < clip_dur:
+            key(min(clip_dur, s["b"] + ease), base_scale, base_pos)
+
 
 def apply_raw_keyframes(cc: Any, seg: Any, keyframes: Dict[str, List[List[float]]], base_scale: float) -> None:
     """Replay keyframes captured from CapCut: {property: [[source_time_s, value], ...]}. Scale values are
@@ -653,9 +738,15 @@ def build_draft(
     audio_items = plan.get("audio", [])
     sfx_list = plan.get("sfx", [])
     subtitles = plan.get("subtitles", [])
+    layouts = plan.get("layouts", [])
+    windows = layout_windows(layouts, resolve, fmt)
 
     # Track order = stacking order (later video tracks draw on top).
     script.add_track(cc.TrackType.video, "video_main")
+    if any(lay.get("file") for lay in layouts):
+        script.add_track(cc.TrackType.video, "video_layout")
+    if any(lay.get("matte") for lay in layouts):
+        script.add_track(cc.TrackType.video, "video_matte")
     if broll:
         script.add_track(cc.TrackType.video, "video_broll")
     script.add_track(cc.TrackType.video, "video_memes")
@@ -713,14 +804,22 @@ def build_draft(
             if "source_time" in z:
                 z["offset"] = (to_us(z["source_time"]) - e["src_start_us"]) / e["speed"] / US
             zooms.append(z)
-        if cut.get("keyframes"):  # captured from a CapCut edit: replaces generated zooms and shakes
+        spans = [] if cut.get("keyframes") else layout_spans(windows, start_s, dur_s)
+        zooms = outside_spans(zooms, spans, lambda z: float(z.get("offset", 0.0)),
+                              lambda z: float(z.get("duration", 0.8)), f"{label} zoom")
+        cut_shakes = outside_spans([(t, rs) for t, rs in shakes if start_s <= t < start_s + dur_s], spans,
+                                   lambda p: p[0] - start_s, lambda p: float(p[1].get("duration", 0.5)),
+                                   f"{label} rage_shake")
+        base_pos = (float(cut.get("pan_x", 0.0)), float(cut.get("pan_y", 0.0)))
+        if cut.get("keyframes"):  # captured from a CapCut edit: replaces generated zooms, shakes and layouts
             apply_raw_keyframes(cc, v_seg, cut["keyframes"], base)
-        elif zooms:
-            apply_zoom_keyframes(cc, v_seg, zooms, base, dur_s,
-                                 (float(cut.get("pan_x", 0.0)), float(cut.get("pan_y", 0.0))),
-                                 e["src_start_us"] / US, e["speed"])
-        for t, rs in shakes:
-            if start_s <= t < start_s + dur_s and not cut.get("keyframes"):
+        else:
+            if zooms:
+                apply_zoom_keyframes(cc, v_seg, zooms, base, dur_s, base_pos, e["src_start_us"] / US, e["speed"])
+            if spans:
+                apply_layout_keyframes(cc, v_seg, spans, base, base_pos, dur_s, e["src_start_us"] / US, e["speed"])
+        for t, rs in cut_shakes:
+            if not cut.get("keyframes"):
                 apply_rage_shake(cc, v_seg, t - start_s, float(rs.get("duration", 0.5)), rs.get("intensity", "high"), dur_s,
                                  e["src_start_us"] / US, e["speed"])
         if cut.get("transition") and n < len(layout) - 1:
@@ -788,6 +887,26 @@ def build_draft(
             continue
         place_media(path, resolve(b), float(b.get("duration", 3.0)), b, "video_broll", f"B-roll #{idx} ({path.name})",
                     default_fit="fill", default_motion="auto")
+
+    # Layout graphics (opaque around the speaker window) and, for `behind`, the speaker matte on top.
+    for w in windows:
+        lay, dur, what = w["item"], w["t1"] - w["t0"], f"layout #{w['index']} ({w['type']})"
+        if lay.get("file"):
+            path = resolve_path(lay["file"], plan_dir)
+            if path.is_file():
+                place_media(path, w["t0"], dur, {}, "video_layout", what)
+            else:
+                print(f"Warning: {what} graphic not found ({path}); skipped.")
+        if lay.get("matte"):
+            path = resolve_path(lay["matte"], plan_dir)
+            host = next((e for e in layout if e["start_us"] / US <= w["t0"] + 1e-3 < (e["start_us"] + e["dur_us"]) / US), None)
+            if not path.is_file() or host is None:
+                print(f"Warning: {what} matte not found ({path}) or outside the edit; skipped.")
+                continue
+            c = host["cut"]  # the matte must sit exactly over the speaker: same framing as the host cut
+            place_media(path, w["t0"], dur, {"fit": c.get("fit", fit_default), "scale": c.get("scale", 1.0),
+                                             "position": [c.get("pan_x", 0.0), c.get("pan_y", 0.0)]},
+                        "video_matte", f"{what} matte")
 
     # Music, voiceover and ambience beds
     for idx, a in enumerate(audio_items):

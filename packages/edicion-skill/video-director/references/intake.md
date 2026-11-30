@@ -9,7 +9,7 @@ Goal: one round of answers that makes the first cut close to right and every lat
 - **Style references (`EDIT_STYLE.md`):** if the user passed one or more, prefill the brief from them (`edit_style.md`, "Using references") and ask only what is specific to this video: length, must-keep moments, anything the references don't cover. If none was passed but sibling folders (`../*/EDIT_STYLE.md`) have one, the first question of round 1 is *"Use the style of an earlier video?"* (multiSelect, most recent first, plus "No, new style").
 - Skip any question already answered in the conversation or obvious from the files (e.g. a 9:16 source for a TikTok request). Never ask about something you can measure.
 - Start `analyze_gameplay.py` in the background (or with `nohup … &` if the harness can't) **before** round 1, so transcription runs while the user answers.
-- Never ask about the visual style of effects: measure the look from the footage (`effects.md`, "Art direction") and show it in the brief summary, where the user can correct it. Ask only whether they have a reference or brand to follow (round 5).
+- Never ask about the visual style of effects when the footage has a designed world (game, film, branded set): measure the look (`effects.md`, "Art direction") and show it in the brief summary, where the user can correct it. Without one (camera, vlog, podcast, screen recording), ask round 5's `Estilo` question instead (`styles.md`). Skip it when a `brand_kit.json` is found: show it in the summary.
 - If the user says "decide tú / you choose / just do it", stop asking, fill the rest from the genre defaults, and show the brief (below).
 - Adapt round 5 to the genre. Leave out questions that don't apply.
 
@@ -43,7 +43,7 @@ Goal: one round of answers that makes the first cut close to right and every lat
 
 ## Round 4: Effects and sound
 
-1. **Visual effects** (`Efectos`, multiSelect): Animated graphics in the game's style (HyperFrames: impacts, title cards, callouts) / Memes (character cutouts and meme overlays) / Camera moves (zooms, shakes, freeze frames, slow motion) / Transitions between scenes. "None" goes through Other.
+1. **Visual effects** (`Efectos`, multiSelect): Animated graphics in the game's style (HyperFrames: impacts, title cards, callouts) / Memes (character cutouts and meme overlays) / Camera moves (zooms, shakes, freeze frames, slow motion) / Transitions between scenes / Layouts (split screen, me in a corner, text behind me; `layouts.md`). "None" goes through Other.
 2. **Effect density** (`Intensidad`): Subtle (one every 15-30 s) / Medium (every 5-10 s) / Intense (every 2-4 s).
 3. **Music** (`Música`):
    - My own track (path).
@@ -59,11 +59,12 @@ Goal: one round of answers that makes the first cut close to right and every lat
 - **All genres:**
   - **Must keep** (`Obligatorio`): "I'll give timestamps or moments" / "Choose by energy and script".
   - **Avoid** (`Evitar`, multiSelect): Spoilers / Personal data on screen (usernames, chat, notifications) / Long menus or loading screens / Nothing.
+  - **Style, footage without a designed world** (`Estilo`): My brand (logo, colors, fonts: saved as `brand_kit.json` for every video) / A preset from `styles.md` (recommend the one that fits the genre, name 2 more) / Match a reference video.
   - **Reference** (`Referencia`): "I'll share a video or creator I like" / "No reference". Ask what to copy from it: pacing, captions, effects, or music.
 - **Gameplay, vertical from a horizontal recording** (`Encuadre`): Center crop fills the screen (`fill`) / Whole frame on a blurred background (`fit_blur`) / Facecam on top and game below. The last one is a manual step in CapCut; explain it.
 - **Gameplay:** Keep the facecam visible? / Show the chat?
 - **Gameplay, talking head and vlog, when memes or animated graphics were picked** (`Personajes`): "Cut out whoever I talk about and meme them (Recommended)" (`on_mention`) / "Only on the big moments" (`big_moments`) / "No cutouts" (`off`). See `character_memes.md`.
-- **Explainer** (`B-roll`): I have clips and images in a folder / Generate graphics with HyperFrames / Use only the speaker. Also ask whether it is faceless with a separate narration (`kind: voiceover`).
+- **Explainer** (`B-roll`): I have clips and images in a folder / Find or generate images, icons and logos for what I mention (`media-use`) / Generate graphics with HyperFrames / Use only the speaker. Also ask whether it is faceless with a separate narration (`kind: voiceover`).
 - **Documentary** (`Narración`): Recorded voice-over / Interviews only / Interviews plus narration / On-screen text only. Also ask about archive and photo folders, and the arc to emphasize: chronological, mystery reveal, or argument.
 - **Talking head or podcast** (`Clips`): One clip of the best idea / Several clips (how many?). Also ask whether to use the speaker's on-camera punch-ins.
 
@@ -122,7 +123,7 @@ Goal: one round of answers that makes the first cut close to right and every lat
 }
 ```
 
-`look` is measured (`visuals.py look` plus your reading of the frames), not asked: `palette` and the first accents come from the script, and signature colors added by eye (here the heart container's `reward`) are labeled in the summary. `cast` grows as names come up in the transcript.
+`look.source` is `measured`, `brand_kit:<path>` or `preset:<id>`. A measured `look` comes from `visuals.py look` plus your reading of the frames, not from questions: `palette` and the first accents come from the script, and signature colors added by eye (here the heart container's `reward`) are labeled in the summary. `cast` grows as names come up in the transcript.
 
 2. Show a **brief summary** of 5-8 lines in the user's language: type, format, length, hook, pacing, subtitles, effects, music, must-keep items, plus one line for the look (style, 3-4 hex colors, display font, motion) and the cast that will get cutouts. Then continue straight to analysis. The user corrects the brief if something is off; don't ask a separate "shall I proceed?" question.
 3. After the analysis, write the **production plan** (`production_plan.md`) for every format, and wait for approval inside it before building, or rendering anything other than the style sample. Structure changes are cheap at this point and expensive after.
