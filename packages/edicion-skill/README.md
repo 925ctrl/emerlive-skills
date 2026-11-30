@@ -1,9 +1,12 @@
 # edicion-skill: guía de uso
 
-Esta guía explica, paso a paso y sin tecnicismos, cómo usar las tres herramientas (skills) que convierten tus grabaciones en proyectos de CapCut listos para retocar y publicar.
+> ¿Primera vez? Empieza por [GETTINGSTARTED.md](GETTINGSTARTED.md): la guía corta con ejemplos.
+
+Esta guía explica, paso a paso y sin tecnicismos, cómo usar las cuatro herramientas (skills) que convierten tus grabaciones en proyectos de CapCut listos para retocar y publicar.
 
 | Herramienta | Para qué sirve | Cómo se activa |
 | --- | --- | --- |
+| **/brand-kit** | El "diseñador": crea una vez tu kit de marca (logo, colores, fuentes) para todos tus videos. | Escribiendo el comando `/brand-kit` |
 | **video-director** | El "director": te entrevista, estudia tu video y escribe un plan de edición. | Pidiéndolo con tus palabras: "edita mi video" |
 | **/implement-plan-editor** | El "montador": toma el plan aprobado y arma el proyecto en CapCut. | Escribiendo el comando `/implement-plan-editor` |
 | **/sync-edition** | El "memorioso": anota cómo quedó el video después de tus retoques en CapCut, para que los siguientes sigan el mismo estilo. | Escribiendo el comando `/sync-edition` |
@@ -101,7 +104,7 @@ Además necesitas las **skills** instaladas (ver "Instalar las skills" más abaj
 Las skills se instalan con un solo comando (necesitas Node.js, ya instalado en el paso anterior). Abre la Terminal o PowerShell y pega:
 
 ```bash
-# Las 3 skills de edición
+# Las 4 skills de edición
 npx skills add https://github.com/925ctrl/emerlive-skills/tree/main/packages/edicion-skill -g
 
 # Las skills de efectos animados y de medios que usa el director (incluye media-use:

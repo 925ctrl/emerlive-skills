@@ -6,7 +6,7 @@ Colección de skills de agente (formato abierto [Agent Skills](https://agentskil
 
 | Paquete | Skills | Para qué |
 | --- | --- | --- |
-| [`edicion-skill`](packages/edicion-skill/) | `video-director`, `implement-plan-editor`, `sync-edition` | Convierte grabaciones en proyectos editables de CapCut Desktop, con entrevista, plan aprobado, efectos HyperFrames y aprendizaje del estilo entre videos. [Guía de uso](packages/edicion-skill/README.md). |
+| [`edicion-skill`](packages/edicion-skill/) | `brand-kit`, `video-director`, `implement-plan-editor`, `sync-edition` | Convierte grabaciones en proyectos editables de CapCut Desktop, con kit de marca, entrevista, plan aprobado, efectos HyperFrames y aprendizaje del estilo entre videos. [Primeros pasos](packages/edicion-skill/GETTINGSTARTED.md) · [Guía de uso](packages/edicion-skill/README.md). |
 
 ## Instalar
 
@@ -19,7 +19,7 @@ npx skills add 925ctrl/emerlive-skills --list
 # Todo el repo (todos los paquetes)
 npx skills add 925ctrl/emerlive-skills -g
 
-# Un paquete completo (por ejemplo, las 3 skills de edición)
+# Un paquete completo (por ejemplo, las 4 skills de edición)
 npx skills add https://github.com/925ctrl/emerlive-skills/tree/main/packages/edicion-skill -g
 
 # Una sola skill
@@ -31,7 +31,7 @@ npx skills add 925ctrl/emerlive-skills --skill video-director --skill sync-editi
 
 Actualizar lo instalado: `npx skills update -g`. Quitar: `npx skills remove <skill> -g`.
 
-> Las skills de un mismo paquete pueden depender entre sí. En `edicion-skill`, `implement-plan-editor` y `sync-edition` usan los scripts de `video-director`, así que instala siempre el paquete completo o, como mínimo, `video-director`.
+> Las skills de un mismo paquete pueden depender entre sí. En `edicion-skill`, `brand-kit`, `implement-plan-editor` y `sync-edition` usan los scripts de `video-director`, así que instala siempre el paquete completo o, como mínimo, `video-director`.
 
 ## Estructura
 

@@ -59,7 +59,7 @@ Goal: one round of answers that makes the first cut close to right and every lat
 - **All genres:**
   - **Must keep** (`Obligatorio`): "I'll give timestamps or moments" / "Choose by energy and script".
   - **Avoid** (`Evitar`, multiSelect): Spoilers / Personal data on screen (usernames, chat, notifications) / Long menus or loading screens / Nothing.
-  - **Style, footage without a designed world** (`Estilo`): My brand (logo, colors, fonts: saved as `brand_kit.json` for every video) / A preset from `styles.md` (recommend the one that fits the genre, name 2 more) / Match a reference video.
+  - **Style, footage without a designed world** (`Estilo`): My brand (no kit found: pause here so the user runs `/brand-kit`, then continue) / A preset from `styles.md` (recommend the one that fits the genre, name 2 more) / Match a reference video.
   - **Reference** (`Referencia`): "I'll share a video or creator I like" / "No reference". Ask what to copy from it: pacing, captions, effects, or music.
 - **Gameplay, vertical from a horizontal recording** (`Encuadre`): Center crop fills the screen (`fill`) / Whole frame on a blurred background (`fit_blur`) / Facecam on top and game below. The last one is a manual step in CapCut; explain it.
 - **Gameplay:** Keep the facecam visible? / Show the chat?

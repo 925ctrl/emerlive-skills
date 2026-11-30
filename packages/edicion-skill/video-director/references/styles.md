@@ -13,7 +13,7 @@ A brand kit can sit on top of a preset (`"base": "<preset id>"`): the kit's valu
 
 ## `brand_kit.json`
 
-Written once per creator or channel, reused by every video. Offer to create it when the user answers "my brand" and none exists. Ask only for what can't be read from their files (logo path, two or three hex colors, a font name).
+Written once per creator by the `brand-kit` skill (`/brand-kit`), reused by every video. Never create or edit it during an edit: when the user wants their brand and there is no kit, offer `/brand-kit` first, or a preset now.
 
 ```json
 {
@@ -22,7 +22,8 @@ Written once per creator or channel, reused by every video. Offer to create it w
   "logo": "./brand/logo.png",
   "colors": {"panel": "#111318", "primary": "#2F6BFF", "accent": "#FFC83D", "light": "#F5F7FA", "ink": "#0B0C0F",
              "danger": "#FF4D4D", "reward": "#3DDC84"},
-  "fonts": {"display": "Space Grotesk 700", "body": "Inter 500"},
+  "fonts": {"display": "Space Grotesk 700", "body": "Inter 500",
+            "files": {"Space Grotesk 700": "./brand/fonts/SpaceGrotesk-700.woff2", "Inter 500": "./brand/fonts/Inter-500.woff2"}},
   "motion": "snappy ease-out, 0.25 s in, small overshoot",
   "subtitles": {"animation": "pop", "colors": {"normal": "#FFFFFF", "emphasis": "#FFC83D"}},
   "lower_third": "name in display font on a primary bar, role below in body",
@@ -30,7 +31,7 @@ Written once per creator or channel, reused by every video. Offer to create it w
 }
 ```
 
-Map it straight onto the `--fx-*` variables and `edit_brief.json.look` (`fonts`, `accents`, `motion`, `avoid`). Paths are relative to the kit file. The logo goes only on the intro, outro and lower thirds unless the user asks for more.
+Map it straight onto the `--fx-*` variables and `edit_brief.json.look` (`fonts`, `accents`, `motion`, `avoid`). Paths are relative to the kit file. `fonts.files` holds the font files (downloaded Google Fonts or the user's own): copy them into each effect's `assets/fonts/` instead of downloading again. The logo goes only on the intro, outro and lower thirds unless the user asks for more.
 
 ## Presets
 

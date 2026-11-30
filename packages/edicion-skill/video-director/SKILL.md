@@ -27,7 +27,7 @@ Requirements: `ffmpeg`/`ffprobe` in PATH, `pip install faster-whisper pycapcut p
 Steps 0-3 are the thinking: run them on the strongest model, and they end in a production plan the user approves. Steps 4-8 only carry out that plan. In harnesses with subagents or model choice, run steps 4-8 in a clean context on a fast model.
 
 ### 0. Inspect the inputs (no questions yet)
-`ffprobe` every file (duration, resolution, aspect, audio streams), list the project folder (assets, music, B-roll), and look for an existing `edit_brief.json`.
+`ffprobe` every file (duration, resolution, aspect, audio streams), list the project folder (assets, music, B-roll), and look for an existing `edit_brief.json` and a `brand_kit.json` (here or up to two parent folders; made by the `brand-kit` skill, `/brand-kit`).
 
 **Style references:** the user can point to one or several `EDIT_STYLE.md` files from earlier videos (paths, folders or a pattern like `../capitulo-*/EDIT_STYLE.md`). Read them all and combine them as `references/edit_style.md` says. If none was given but sibling folders have one, offer them in round 1 of the intake (multi-select, most recent first). Start the analysis in the background right away (the harness's background execution; if it has none, `nohup python3 … > <name>_analyze.log 2>&1 &` and check the log before step 2):
 

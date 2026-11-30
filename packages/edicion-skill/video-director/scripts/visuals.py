@@ -10,6 +10,8 @@ Subcommands:
     cutout  Cut a subject (character, enemy, item, streamer) out of one frame:
             trimmed transparent PNG, the raw crop, and a check sheet over
             magenta, dark and white plates. Prints metrics and warnings as JSON.
+    palette Brand colors of a logo or image (transparent pixels ignored), with
+            suggested roles (primary, accent, panel, ink, light). Prints JSON.
 
 Boxes are frame fractions "x,y,w,h" (0-1), e.g. a facecam bottom-left: 0,0.72,0.22,0.28.
 
@@ -375,6 +377,44 @@ def cmd_cutout(args: argparse.Namespace) -> None:
     })
 
 
+# ---------------------------------------------------------------- palette (logos, brand images)
+
+def cmd_palette(args: argparse.Namespace) -> None:
+    """Brand colors of one or more images (logo, banner, thumbnail): transparent pixels are ignored,
+    and the colors get suggested roles for brand_kit.json."""
+    pixels: List[Tuple[int, int, int]] = []
+    for path in args.image:
+        im = Image.open(Path(path).expanduser()).convert("RGBA")
+        im.thumbnail((400, 400))
+        pixels.extend(p[:3] for p in im.getdata() if p[3] >= 128)
+    if not pixels:
+        sys.exit("Error: the images have no opaque pixels.")
+    palette = quantize(pixels, args.colors)
+
+    def hsv(rgb: Sequence[int]) -> Tuple[float, float, float]:
+        return colorsys.rgb_to_hsv(*(c / 255 for c in rgb[:3]))
+
+    def lum(rgb: Sequence[int]) -> float:
+        return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
+
+    vivid = sorted((c for c in palette if hsv(c[0])[1] >= 0.3 and hsv(c[0])[2] >= 0.25),
+                   key=lambda c: -c[1] * (0.5 + hsv(c[0])[1]))
+    roles: Dict[str, str] = {}
+    if vivid:
+        roles["primary"] = hex_of(vivid[0][0])
+        far = [c for c in vivid[1:] if abs(hsv(c[0])[0] - hsv(vivid[0][0])[0]) > 0.08]
+        if far:
+            roles["accent"] = hex_of(far[0][0])
+    darkest = min(palette, key=lambda c: lum(c[0]))[0]
+    lightest = max(palette, key=lambda c: lum(c[0]))[0]
+    roles["panel"] = hex_of(darkest) if lum(darkest) < 40 else "#111318"
+    roles["ink"] = hex_of(darkest) if lum(darkest) < 60 else "#0b0c0f"
+    roles["light"] = hex_of(lightest) if lum(lightest) > 200 else "#f5f7fa"
+    emit({"palette": [{"hex": hex_of(c), "share": round(s, 3)} for c, s in palette],
+          "accents": [hex_of(c) for c, _ in pick_accents(pixels)],
+          "suggested": roles})
+
+
 # ---------------------------------------------------------------- main
 
 def main() -> None:
@@ -410,6 +450,11 @@ def main() -> None:
     co.add_argument("--name", required=True)
     co.add_argument("--out", default="fx/cast")
     co.set_defaults(func=cmd_cutout)
+
+    pa = sub.add_parser("palette", help="brand colors of a logo or image, with suggested roles")
+    pa.add_argument("--image", action="append", required=True, help="PNG/JPG/WebP (repeat for several)")
+    pa.add_argument("--colors", type=int, default=6)
+    pa.set_defaults(func=cmd_palette)
 
     args = ap.parse_args()
     args.func(args)
